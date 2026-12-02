@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::collections::HashMap;
 
 use advent::{
@@ -38,16 +39,16 @@ impl<'a> From<&'a str> for Instruction {
 }
 
 fn parse_give_inst(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = ws(tag("value"))(input)?;
+    let (input, _) = ws(tag("value")).parse(input)?;
     let (input, value) = parse_usize(input)?;
-    let (input, _) = tuple((ws(tag("goes")), ws(tag("to")), ws(tag("bot"))))(input)?;
+    let (input, _) = tuple((ws(tag("goes")), ws(tag("to")), ws(tag("bot")))).parse(input)?;
     let (input, bot) = parse_usize(input)?;
     let to = Destination::Bot(bot);
     Ok((input, Instruction::Give(GiveValue { value, to })))
 }
 
 fn parse_destination(input: &str) -> IResult<&str, Destination> {
-    let (input, dest) = alt((ws(tag("bot")), ws(tag("output"))))(input)?;
+    let (input, dest) = alt((ws(tag("bot")), ws(tag("output")))).parse(input)?;
     let (input, to) = parse_usize(input)?;
 
     let dest = match dest {
@@ -61,18 +62,18 @@ fn parse_destination(input: &str) -> IResult<&str, Destination> {
 
 fn parse_cmp_inst(input: &str) -> IResult<&str, Instruction> {
     // bot 103 gives low to [bot|output] 13 and high to bot 125
-    let (input, _) = ws(tag("bot"))(input)?;
+    let (input, _) = ws(tag("bot")).parse(input)?;
     let (input, bot) = parse_usize(input)?;
-    let (input, _) = tuple((ws(tag("gives")), ws(tag("low")), ws(tag("to"))))(input)?;
+    let (input, _) = tuple((ws(tag("gives")), ws(tag("low")), ws(tag("to")))).parse(input)?;
     let (input, low) = parse_destination(input)?;
-    let (input, _) = tuple((ws(tag("and")), ws(tag("high")), ws(tag("to"))))(input)?;
+    let (input, _) = tuple((ws(tag("and")), ws(tag("high")), ws(tag("to")))).parse(input)?;
     let (input, high) = parse_destination(input)?;
 
     Ok((input, Instruction::Compare(Cmp { bot, high, low })))
 }
 
 fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
-    alt((parse_cmp_inst, parse_give_inst))(input)
+    alt((parse_cmp_inst, parse_give_inst)).parse(input)
 }
 
 fn append<T>(m: &mut HashMap<usize, Vec<T>>, key: usize, value: T) {

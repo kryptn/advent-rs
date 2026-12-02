@@ -7,7 +7,7 @@ use nom::{
     combinator::{opt, value},
     error::ParseError,
     sequence::delimited,
-    IResult,
+    IResult, Parser,
 };
 
 /// A combinator that takes a parser `inner` and produces a parser that also consumes both leading and
@@ -17,13 +17,14 @@ pub fn ws<'a, F: 'a, O, E: ParseError<&'a str>>(
     inner: F,
 ) -> impl FnMut(&'a str) -> IResult<&'a str, O, E>
 where
-    F: Fn(&'a str) -> IResult<&'a str, O, E>,
+    F: Parser<&'a str, Output = O, Error = E>,
 {
-    delimited(multispace0, inner, multispace0)
+    let mut parser = delimited(multispace0, inner, multispace0);
+    move |input| parser.parse(input)
 }
 
 pub fn parse_isize(input: &str) -> IResult<&str, isize> {
-    let (input, sign) = opt(one_of("+-"))(input)?;
+    let (input, sign) = opt(one_of("+-")).parse(input)?;
     let (input, num) = digit1(input)?;
 
     let num = {
@@ -72,7 +73,8 @@ pub fn parse_number_word(input: &str) -> IResult<&str, char> {
         tag("seven"),
         tag("eight"),
         tag("nine"),
-    ))(input)?;
+    ))
+    .parse(input)?;
     let num = match num {
         "zero" => '0',
         "one" => '1',
@@ -102,7 +104,8 @@ pub fn parse_number_word_reversed(input: &str) -> IResult<&str, char> {
         tag("neves"),
         tag("thgie"),
         tag("enin"),
-    ))(input)?;
+    ))
+    .parse(input)?;
     let num = match num {
         "orez" => '0',
         "eno" => '1',

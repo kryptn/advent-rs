@@ -1,10 +1,11 @@
+use nom::Parser;
 use std::collections::HashMap;
 
 use advent::{grid, input_store};
 use nom::{multi::many0, IResult};
 
 fn parse_line(input: &str) -> IResult<&str, Vec<grid::RelativeDirection>> {
-    many0(grid::parse_relative)(input)
+    many0(grid::parse_relative).parse(input)
 }
 
 fn make_keypad() -> HashMap<grid::Coordinate, i32> {

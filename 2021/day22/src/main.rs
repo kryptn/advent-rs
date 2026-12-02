@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     input_store,
     parsers::{parse_isize, ws},
@@ -203,7 +204,7 @@ impl From<&str> for Instruction {
 
 fn parse_range(input: &str) -> IResult<&str, Range> {
     let (input, a) = parse_isize(input)?;
-    let (input, _) = tag("..")(input)?;
+    let (input, _) = tag("..").parse(input)?;
     let (input, b) = parse_isize(input)?;
 
     let left = [a, b].iter().min().unwrap().clone();
@@ -212,12 +213,12 @@ fn parse_range(input: &str) -> IResult<&str, Range> {
 }
 
 fn parse_region(input: &str) -> IResult<&str, Region> {
-    let (input, _) = tag("x=")(input)?;
-    let (input, x_range) = ws(parse_range)(input)?;
-    let (input, _) = tag(",y=")(input)?;
-    let (input, y_range) = ws(parse_range)(input)?;
-    let (input, _) = tag(",z=")(input)?;
-    let (input, z_range) = ws(parse_range)(input)?;
+    let (input, _) = tag("x=").parse(input)?;
+    let (input, x_range) = ws(parse_range).parse(input)?;
+    let (input, _) = tag(",y=").parse(input)?;
+    let (input, y_range) = ws(parse_range).parse(input)?;
+    let (input, _) = tag(",z=").parse(input)?;
+    let (input, z_range) = ws(parse_range).parse(input)?;
 
     Ok((
         input,
@@ -230,8 +231,8 @@ fn parse_region(input: &str) -> IResult<&str, Region> {
 }
 
 fn parse_inst(input: &str) -> IResult<&str, Instruction> {
-    let (input, oper) = alt((tag("on"), tag("off")))(input)?;
-    let (input, region) = ws(parse_region)(input)?;
+    let (input, oper) = alt((tag("on"), tag("off"))).parse(input)?;
+    let (input, region) = ws(parse_region).parse(input)?;
 
     let target = oper == "on";
 

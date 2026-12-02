@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     grid::{print_grid, Axis, Coordinate, Grid},
     input_store,
@@ -27,11 +28,11 @@ fn grid_from_input(input: &str) -> Grid<Dot> {
 }
 
 fn parse_axis(input: &str) -> IResult<&str, Axis> {
-    let (input, _) = ws(tag("fold"))(input)?;
-    let (input, _) = ws(tag("along"))(input)?;
-    let (input, axis) = one_of("xy")(input)?;
-    let (input, _) = ws(tag("="))(input)?;
-    let (input, mag) = ws(parse_num)(input)?;
+    let (input, _) = ws(tag("fold")).parse(input)?;
+    let (input, _) = ws(tag("along")).parse(input)?;
+    let (input, axis) = one_of("xy").parse(input)?;
+    let (input, _) = ws(tag("=")).parse(input)?;
+    let (input, mag) = ws(parse_num).parse(input)?;
 
     Ok((input, Axis::new(axis, mag)))
 }

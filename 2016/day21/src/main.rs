@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::{collections::HashMap, ops::Index};
 
 use advent::{
@@ -97,19 +98,19 @@ impl From<&str> for Instruction {
 }
 
 fn parse_swap_position(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("swap position")(input)?;
-    let (input, x) = ws(parse_usize)(input)?;
-    let (input, _) = tag("with position")(input)?;
-    let (input, y) = ws(parse_usize)(input)?;
+    let (input, _) = tag("swap position").parse(input)?;
+    let (input, x) = ws(parse_usize).parse(input)?;
+    let (input, _) = tag("with position").parse(input)?;
+    let (input, y) = ws(parse_usize).parse(input)?;
 
     Ok((input, Instruction::SwapPosition(x, y)))
 }
 
 fn parse_swap_letter(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("swap letter")(input)?;
-    let (input, x) = ws(alpha1)(input)?;
-    let (input, _) = tag("with letter")(input)?;
-    let (input, y) = ws(alpha1)(input)?;
+    let (input, _) = tag("swap letter").parse(input)?;
+    let (input, x) = ws(alpha1).parse(input)?;
+    let (input, _) = tag("with letter").parse(input)?;
+    let (input, y) = ws(alpha1).parse(input)?;
 
     let x = x.chars().collect::<Vec<char>>().get(0).unwrap().clone();
     let y = y.chars().collect::<Vec<char>>().get(0).unwrap().clone();
@@ -117,7 +118,7 @@ fn parse_swap_letter(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse_direction(input: &str) -> IResult<&str, Direction> {
-    let (input, direction) = alt((ws(tag("left")), ws(tag("right"))))(input)?;
+    let (input, direction) = alt((ws(tag("left")), ws(tag("right")))).parse(input)?;
 
     let direction = match direction {
         "left" => Direction::Left,
@@ -129,35 +130,35 @@ fn parse_direction(input: &str) -> IResult<&str, Direction> {
 }
 
 fn parse_rotate(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("rotate")(input)?;
+    let (input, _) = tag("rotate").parse(input)?;
     let (input, direction) = parse_direction(input)?;
-    let (input, x) = ws(parse_usize)(input)?;
-    let (input, _) = ws(tag("step"))(input)?;
-    let (input, _) = opt(ws(tag("s")))(input)?;
+    let (input, x) = ws(parse_usize).parse(input)?;
+    let (input, _) = ws(tag("step")).parse(input)?;
+    let (input, _) = opt(ws(tag("s"))).parse(input)?;
 
     Ok((input, Instruction::Rotate(direction, x)))
 }
 
 fn parse_rotate_on_letter(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("rotate based on position of letter")(input)?;
-    let (input, x) = ws(alpha1)(input)?;
+    let (input, _) = tag("rotate based on position of letter").parse(input)?;
+    let (input, x) = ws(alpha1).parse(input)?;
     let x = x.chars().collect::<Vec<char>>().get(0).unwrap().clone();
     Ok((input, Instruction::RotateOnLetter(x)))
 }
 
 fn parse_reverse_subset(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("reverse positions")(input)?;
-    let (input, x) = ws(parse_usize)(input)?;
-    let (input, _) = tag("through")(input)?;
-    let (input, y) = ws(parse_usize)(input)?;
+    let (input, _) = tag("reverse positions").parse(input)?;
+    let (input, x) = ws(parse_usize).parse(input)?;
+    let (input, _) = tag("through").parse(input)?;
+    let (input, y) = ws(parse_usize).parse(input)?;
     Ok((input, Instruction::ReverseSubset(x, y)))
 }
 
 fn parse_move(input: &str) -> IResult<&str, Instruction> {
-    let (input, _) = tag("move position")(input)?;
-    let (input, x) = ws(parse_usize)(input)?;
-    let (input, _) = tag("to position")(input)?;
-    let (input, y) = ws(parse_usize)(input)?;
+    let (input, _) = tag("move position").parse(input)?;
+    let (input, x) = ws(parse_usize).parse(input)?;
+    let (input, _) = tag("to position").parse(input)?;
+    let (input, y) = ws(parse_usize).parse(input)?;
     Ok((input, Instruction::Move(x, y)))
 }
 
@@ -169,7 +170,7 @@ fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
         parse_rotate_on_letter,
         parse_reverse_subset,
         parse_move,
-    ))(input)
+    )).parse(input)
 }
 
 const LOOKUP_TABLE: [usize; 8] = [1, 1, 6, 2, 7, 3, 0, 4];

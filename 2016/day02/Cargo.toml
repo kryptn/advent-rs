@@ -9,4 +9,4 @@ edition = "2018"
 advent = { path = "../../advent", features = ["parse"] }
 anyhow = "1.0.43"
 itertools = "0.10.1"
-nom = "7.0.0"
+nom = "8.0.0"

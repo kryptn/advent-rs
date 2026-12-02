@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     grid::{line_between, Coordinate, Grid},
     input_store,
@@ -7,7 +8,7 @@ use nom::{bytes::complete::tag, IResult};
 
 fn parse_vent(input: &str) -> IResult<&str, (Coordinate, Coordinate)> {
     let (input, start) = parse_coordinate(input)?;
-    let (input, _) = ws(tag("->"))(input)?;
+    let (input, _) = ws(tag("->")).parse(input)?;
     let (input, end) = parse_coordinate(input)?;
 
     Ok((input, (start, end)))

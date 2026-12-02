@@ -10,5 +10,5 @@ advent = { path = "../../advent", features = ["parse"] }
 rstest = "0.11.0"
 anyhow = "1.0.43"
 itertools = "0.10.1"
-nom = "7.0.0"
+nom = "8.0.0"
 advent-toolbox = { version = "0.1.0", path = "../../advent-toolbox" }

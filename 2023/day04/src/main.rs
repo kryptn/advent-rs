@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::collections::{HashMap, HashSet};
 
 use advent::{input_store, parsers::ws};
@@ -29,7 +30,7 @@ impl Card {
 }
 
 fn parse_numbers(input: &str) -> IResult<&str, Vec<u32>> {
-    let (input, numbers) = many1(ws(digit1))(input)?;
+    let (input, numbers) = many1(ws(digit1)).parse(input)?;
     Ok((
         input,
         numbers.iter().map(|s| s.parse::<u32>().unwrap()).collect(),
@@ -37,11 +38,11 @@ fn parse_numbers(input: &str) -> IResult<&str, Vec<u32>> {
 }
 
 fn parse_card(input: &str) -> IResult<&str, Card> {
-    let (input, _) = tag("Card")(input)?;
-    let (input, _) = ws(digit1)(input)?;
-    let (input, _) = tag(": ")(input)?;
+    let (input, _) = tag("Card").parse(input)?;
+    let (input, _) = ws(digit1).parse(input)?;
+    let (input, _) = tag(": ").parse(input)?;
     let (input, winning) = parse_numbers(input)?;
-    let (input, _) = tag("|")(input)?;
+    let (input, _) = tag("|").parse(input)?;
     let (input, selected) = parse_numbers(input)?;
 
     Ok((

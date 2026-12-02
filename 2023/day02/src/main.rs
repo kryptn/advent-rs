@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::ops::Add;
 
 use advent::{input_store, parsers::ws};
@@ -51,7 +52,7 @@ impl Game {
 
 fn parse_color(input: &str) -> IResult<&str, Hand> {
     let (input, count) = digit1(input)?;
-    let (input, color) = alt((ws(tag("red")), ws(tag("blue")), ws(tag("green"))))(input)?;
+    let (input, color) = alt((ws(tag("red")), ws(tag("blue")), ws(tag("green")))).parse(input)?;
 
     let mut hand = Hand {
         red: 0,
@@ -72,7 +73,7 @@ fn parse_color(input: &str) -> IResult<&str, Hand> {
 fn parse_hand(input: &str) -> IResult<&str, Hand> {
     // 3 blue, 4 red
 
-    let (input, hands) = separated_list1(tag(", "), parse_color)(input)?;
+    let (input, hands) = separated_list1(tag(", "), parse_color).parse(input)?;
     let hand = hands
         .into_iter()
         .fold(Hand::default(), |acc, hand| acc + hand);
@@ -82,10 +83,10 @@ fn parse_hand(input: &str) -> IResult<&str, Hand> {
 fn parse_game(input: &str) -> IResult<&str, (usize, Vec<Hand>)> {
     // Game 1: 3 blue, 4 red; 1 red, 2 green, 6 blue; 2 green
 
-    let (input, _) = tag("Game ")(input)?;
+    let (input, _) = tag("Game ").parse(input)?;
     let (input, game_number) = digit1(input)?;
-    let (input, _) = tag(": ")(input)?;
-    let (input, hands) = separated_list1(tag("; "), parse_hand)(input)?;
+    let (input, _) = tag(": ").parse(input)?;
+    let (input, hands) = separated_list1(tag("; "), parse_hand).parse(input)?;
 
     Ok((input, (game_number.parse::<usize>().unwrap(), hands)))
 }

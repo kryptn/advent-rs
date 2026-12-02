@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -101,7 +102,7 @@ impl std::fmt::Display for Instruction {
 }
 
 fn parse_register(input: &str) -> IResult<&str, Operand> {
-    let (input, reg) = one_of("wxyz")(input)?;
+    let (input, reg) = one_of("wxyz").parse(input)?;
     let reg = reg.into();
     Ok((input, Operand::Register(reg)))
 }
@@ -112,7 +113,7 @@ fn parse_value(input: &str) -> IResult<&str, Operand> {
 }
 
 fn parse_operand(input: &str) -> IResult<&str, Operand> {
-    alt((parse_value, parse_register))(input)
+    alt((parse_value, parse_register)).parse(input)
 }
 
 fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
@@ -123,8 +124,8 @@ fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
         tag("mul"),
         tag("mod"),
         tag("eql"),
-    ))(input)?;
-    let (input, left) = ws(parse_register)(input)?;
+    )).parse(input)?;
+    let (input, left) = ws(parse_register).parse(input)?;
     let left = match left {
         Operand::Register(r) => r,
         _ => unreachable!(),
@@ -134,7 +135,7 @@ fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
         return Ok((input, Instruction::Inp(left)));
     }
 
-    let (input, right) = ws(parse_operand)(input)?;
+    let (input, right) = ws(parse_operand).parse(input)?;
     match operator {
         "add" => Ok((input, Instruction::Add(left, right))),
         "div" => Ok((input, Instruction::Div(left, right))),

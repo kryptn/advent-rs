@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     input_store,
     parsers::{parse_num, ws},
@@ -58,27 +59,27 @@ impl From<&str> for Node {
 }
 
 fn parse_coordinate(input: &str) -> IResult<&str, Coordinate> {
-    let (input, _) = char('x')(input)?;
+    let (input, _) = char('x').parse(input)?;
     let (input, x) = parse_num::<isize>(input)?;
-    let (input, _) = char('-')(input)?;
-    let (input, _) = char('y')(input)?;
+    let (input, _) = char('-').parse(input)?;
+    let (input, _) = char('y').parse(input)?;
     let (input, y) = parse_num::<isize>(input)?;
 
     return Ok((input, Coordinate::new(x, y)));
 }
 
 fn parse_stat(input: &str) -> IResult<&str, u32> {
-    let (input, n) = ws(parse_num)(input)?;
-    let (input, _) = one_of("T%")(input)?;
+    let (input, n) = ws(parse_num).parse(input)?;
+    let (input, _) = one_of("T%").parse(input)?;
 
     Ok((input, n))
 }
 
 fn parse_node(input: &str) -> IResult<&str, Node> {
-    let (input, _) = tag("/dev/grid/node-")(input)?;
+    let (input, _) = tag("/dev/grid/node-").parse(input)?;
     let (input, coord) = parse_coordinate(input)?;
     let (input, (size, used, avail, used_pct)) =
-        tuple((parse_stat, parse_stat, parse_stat, parse_stat))(input)?;
+        tuple((parse_stat, parse_stat, parse_stat, parse_stat)).parse(input)?;
 
     Ok((
         input,

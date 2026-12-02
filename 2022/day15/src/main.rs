@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     grid::{manhattan, Coordinate},
     input_store,
@@ -8,18 +9,18 @@ use nom::{bytes::complete::tag, combinator::opt, IResult};
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 
 fn parse_coordinate(input: &str) -> IResult<&str, Coordinate> {
-    let (input, _) = tag("x=")(input)?;
+    let (input, _) = tag("x=").parse(input)?;
     let (input, x) = parse_isize(input)?;
-    let (input, _) = tag(", y=")(input)?;
+    let (input, _) = tag(", y=").parse(input)?;
     let (input, y) = parse_isize(input)?;
-    let (input, _) = opt(tag(": "))(input)?;
+    let (input, _) = opt(tag(": ")).parse(input)?;
     Ok((input, (x, y).into()))
 }
 
 fn parse_detection(input: &str) -> IResult<&str, Detection> {
-    let (input, _) = tag("Sensor at ")(input)?;
+    let (input, _) = tag("Sensor at ").parse(input)?;
     let (input, sensor) = parse_coordinate(input)?;
-    let (input, _) = tag("closest beacon is at ")(input)?;
+    let (input, _) = tag("closest beacon is at ").parse(input)?;
     let (input, beacon) = parse_coordinate(input)?;
 
     Ok((input, Detection { sensor, beacon }))

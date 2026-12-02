@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::{
     collections::{HashMap, VecDeque},
     sync::Arc,
@@ -82,10 +83,10 @@ const DAY: usize = 20;
 // }
 
 // fn parse_relay(input: &str) -> IResult<&str, (&str, Relay)> {
-//     let (input, module_type) = alt((tag("broadcaster"), tag("&"), tag("%")))(input)?;
-//     let (input, name) = ws(alpha1)(input)?;
-//     let (input, _) = ws(tag("->"))(input)?;
-//     let (input, sinks) = separated_list1(tag(", "), ws(alpha1))(input)?;
+//     let (input, module_type) = alt((tag("broadcaster"), tag("&"), tag("%"))).parse(input)?;
+//     let (input, name) = ws(alpha1).parse(input)?;
+//     let (input, _) = ws(tag("->")).parse(input)?;
+//     let (input, sinks) = separated_list1(tag(", "), ws(alpha1)).parse(input)?;
 
 //     let module = match module_type {
 //         "broadcaster" => Module::Broadcaster,
@@ -138,10 +139,10 @@ const DAY: usize = 20;
 // }
 
 fn parse_neuron(input: &str) -> IResult<&str, (String, Neuron)> {
-    let (input, operator_raw) = alt((tag("broadcaster"), tag("&"), tag("%")))(input)?;
-    let (input, name) = opt(ws(alpha1))(input)?;
-    let (input, _) = ws(tag("->"))(input)?;
-    let (input, sinks) = separated_list1(tag(", "), ws(alpha1))(input)?;
+    let (input, operator_raw) = alt((tag("broadcaster"), tag("&"), tag("%"))).parse(input)?;
+    let (input, name) = opt(ws(alpha1)).parse(input)?;
+    let (input, _) = ws(tag("->")).parse(input)?;
+    let (input, sinks) = separated_list1(tag(", "), ws(alpha1)).parse(input)?;
 
     let name = name.unwrap_or("broadcaster").to_string();
     let operator = match operator_raw {

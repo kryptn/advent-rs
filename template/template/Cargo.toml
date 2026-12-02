@@ -8,7 +8,7 @@ edition = "2018"
 [dependencies]
 advent = { path = "../../advent", features = ["parse"] }
 advent-toolbox = { version = "0.1.0", path = "../../advent-toolbox" }
-rstest = "0.26.1"
-anyhow = "1.0.100"
-itertools = "0.14.0"
-nom = "7.1.3"
+rstest = "0.29.1"
+anyhow = "1.0.105"
+itertools = "0.15.0"
+nom = "8.0.0"

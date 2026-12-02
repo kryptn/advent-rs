@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::collections::HashMap;
 
 use advent::{input_store, parsers::parse_usize};
@@ -91,7 +92,7 @@ enum Instruction {
 }
 
 fn parse_turn(input: &str) -> IResult<&str, Instruction> {
-    let (input, to_the) = one_of("LR")(input)?;
+    let (input, to_the) = one_of("LR").parse(input)?;
     let to_the = to_the.into();
     let turn = match to_the {
         'L' => Instruction::Left,
@@ -107,7 +108,7 @@ fn parse_forward(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse_directions(input: &str) -> IResult<&str, Vec<Instruction>> {
-    many1(alt((parse_turn, parse_forward)))(input)
+    many1(alt((parse_turn, parse_forward))).parse(input)
 }
 
 const DIRECTIONS: [Direction; 4] = [

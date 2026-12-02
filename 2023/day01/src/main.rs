@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{
     input_store,
     parsers::{parse_number_word, parse_number_word_reversed},
@@ -8,7 +9,7 @@ const YEAR: usize = 2023;
 const DAY: usize = 1;
 
 fn maybe_parse_num(input: &str) -> IResult<&str, Option<char>> {
-    if let Ok((input, value)) = alt((parse_number_word, one_of("0123456789")))(input) {
+    if let Ok((input, value)) = alt((parse_number_word, one_of("0123456789"))).parse(input) {
         Ok((input, Some(value)))
     } else {
         Ok((&input[1..], None))
@@ -16,7 +17,7 @@ fn maybe_parse_num(input: &str) -> IResult<&str, Option<char>> {
 }
 
 fn maybe_parse_num_reversed(input: &str) -> IResult<&str, Option<char>> {
-    if let Ok((input, value)) = alt((parse_number_word_reversed, one_of("0123456789")))(input) {
+    if let Ok((input, value)) = alt((parse_number_word_reversed, one_of("0123456789"))).parse(input) {
         Ok((input, Some(value)))
     } else {
         Ok((&input[1..], None))

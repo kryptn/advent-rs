@@ -1,3 +1,4 @@
+use nom::Parser;
 use std::collections::HashMap;
 
 use advent::{
@@ -217,21 +218,21 @@ impl machine::Apply<Instruction> for State {
 }
 
 fn parse_value(input: &str) -> IResult<&str, Value> {
-    let (input, v) = ws(parse_isize)(input)?;
+    let (input, v) = ws(parse_isize).parse(input)?;
     Ok((input, Value::Value(v)))
 }
 
 fn parse_register(input: &str) -> IResult<&str, Value> {
-    let (input, r) = ws(one_of("abcd"))(input)?;
+    let (input, r) = ws(one_of("abcd")).parse(input)?;
     Ok((input, Value::Register(r.into())))
 }
 
 fn parse_operand(input: &str) -> IResult<&str, Value> {
-    alt((parse_register, parse_value))(input)
+    alt((parse_register, parse_value)).parse(input)
 }
 
 fn parse_cpy(input: &str) -> IResult<&str, Instruction> {
-    let (input, (_, x, y)) = tuple((ws(tag("cpy")), parse_operand, parse_register))(input)?;
+    let (input, (_, x, y)) = tuple((ws(tag("cpy")), parse_operand, parse_register)).parse(input)?;
     if let Value::Register(y) = y {
         Ok((input, Instruction::Copy(x, y)))
     } else {
@@ -240,7 +241,7 @@ fn parse_cpy(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse_inc(input: &str) -> IResult<&str, Instruction> {
-    let (input, (_, r)) = tuple((ws(tag("inc")), parse_register))(input)?;
+    let (input, (_, r)) = tuple((ws(tag("inc")), parse_register)).parse(input)?;
 
     if let Value::Register(r) = r {
         Ok((input, Instruction::Increment(r)))
@@ -250,7 +251,7 @@ fn parse_inc(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse_dec(input: &str) -> IResult<&str, Instruction> {
-    let (input, (_, r)) = tuple((ws(tag("dec")), parse_register))(input)?;
+    let (input, (_, r)) = tuple((ws(tag("dec")), parse_register)).parse(input)?;
 
     if let Value::Register(r) = r {
         Ok((input, Instruction::Decrement(r)))
@@ -260,17 +261,17 @@ fn parse_dec(input: &str) -> IResult<&str, Instruction> {
 }
 
 fn parse_tgl(input: &str) -> IResult<&str, Instruction> {
-    let (input, (_, v)) = tuple((ws(tag("tgl")), parse_operand))(input)?;
+    let (input, (_, v)) = tuple((ws(tag("tgl")), parse_operand)).parse(input)?;
     Ok((input, Instruction::Toggle(v)))
 }
 
 fn parse_jnz(input: &str) -> IResult<&str, Instruction> {
-    let (input, (_, test, offset)) = tuple((ws(tag("jnz")), parse_operand, parse_operand))(input)?;
+    let (input, (_, test, offset)) = tuple((ws(tag("jnz")), parse_operand, parse_operand)).parse(input)?;
     Ok((input, Instruction::JumpNotZero(test, offset)))
 }
 
 fn parse_inst(input: &str) -> IResult<&str, Instruction> {
-    alt((parse_cpy, parse_inc, parse_dec, parse_jnz, parse_tgl))(input)
+    alt((parse_cpy, parse_inc, parse_dec, parse_jnz, parse_tgl)).parse(input)
 }
 
 #[cfg(test)]

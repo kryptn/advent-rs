@@ -1,3 +1,4 @@
+use nom::Parser;
 use advent::{input_store, parsers::ws};
 use nom::{
     bytes::complete::{tag, take_until},
@@ -46,9 +47,9 @@ impl Races {
 }
 
 fn parse_line(input: &str) -> IResult<&str, Vec<usize>> {
-    let (input, _) = take_until(":")(input)?;
-    let (input, _) = tag(":")(input)?;
-    let (input, numbers) = many1(ws(digit1))(input)?;
+    let (input, _) = take_until(":").parse(input)?;
+    let (input, _) = tag(":").parse(input)?;
+    let (input, numbers) = many1(ws(digit1)).parse(input)?;
     let numbers = numbers
         .iter()
         .map(|s| s.parse::<usize>().unwrap())
