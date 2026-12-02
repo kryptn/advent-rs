@@ -14,9 +14,8 @@ generate-day year day code=code_default wait=wait_default:
     echo created $OUT
 
     if [ "{{code}}" = "true" ]; then
-        cp advent-rs.code-workspace advent-rs.code-workspace.bak
-        cat advent-rs.code-workspace  | jq --arg cargo_toml "./$OUT/Cargo.toml" 'if .settings."rust-analyzer.linkedProjects" | map(. == $cargo_toml) | any then . else .settings."rust-analyzer.linkedProjects" += [$cargo_toml] end' > advent-rs.code-workspace.new
-        cp advent-rs.code-workspace.new advent-rs.code-workspace
+        jq --arg cargo_toml "./$OUT/Cargo.toml" 'if .settings."rust-analyzer.linkedProjects" | map(. == $cargo_toml) | any then . else .settings."rust-analyzer.linkedProjects" += [$cargo_toml] end' advent-rs.code-workspace > advent-rs.code-workspace.tmp \
+            && mv advent-rs.code-workspace.tmp advent-rs.code-workspace
     fi
 
     if [ "{{wait}}" = "true" ]; then
@@ -40,12 +39,7 @@ prebuild-year year:
 year_default := ""
 fmt-all year=year_default:
     #!/usr/bin/env sh
-    path="**/Cargo.toml"
-    if [ year != "" ]; then
-        path="{{year}}/**/Cargo.toml"
-    fi
-
-    rg -g '**/Cargo.toml' --files | xargs -I{} cargo fmt --manifest-path {}
+    rg -g 'Cargo.toml' --files {{year}} | xargs -I{} cargo fmt --manifest-path {}
 
 fmt year day:
     #!/usr/bin/env sh
@@ -55,8 +49,6 @@ fmt year day:
 run year day *opts:
     #!/usr/bin/env sh
     DAY=$(printf "day%02d" $((10#{{day}})))
-    echo "{{opts}}"
-    echo "$@"
     cargo run --manifest-path {{year}}/$DAY/Cargo.toml {{opts}}
 
 cargo year day *opts:

@@ -4,7 +4,8 @@ if [ $# -ne 2 ]; then
 fi
 
 YEAR=$1
-NORMALIZED_DAY=$(printf "%02d" $2)
+DAY=$2
+NORMALIZED_DAY=$(printf "%02d" $((10#$DAY)))
 
 OUT="$YEAR/day$NORMALIZED_DAY"
 mkdir -p $OUT/src
