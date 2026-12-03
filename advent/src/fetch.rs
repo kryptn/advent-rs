@@ -43,6 +43,23 @@ fn fetch_input(selector: &input_store::Selector) -> Result<String> {
     }
 }
 
+pub fn fetch_page(selector: &input_store::Selector) -> Result<String> {
+    let client = make_client();
+    let url = format!(
+        "https://adventofcode.com/{}/day/{}",
+        selector.year, selector.day
+    );
+    let resp = client.get(url).send()?;
+
+    match resp.status() {
+        StatusCode::OK => Ok(resp.text()?),
+        _ => {
+            let message = format!("resp: {}", resp.status());
+            Err(Error::msg(message))
+        }
+    }
+}
+
 pub fn submit_answer(
     selector: input_store::Selector,
     level: u16,

@@ -7,7 +7,7 @@ use std::{
 use chrono::prelude::*;
 
 use advent::{
-    fetch::{get_all_inputs, get_or_fetch_input},
+    fetch::{fetch_page, get_all_inputs, get_or_fetch_input},
     input_store::{set_cookie, Selector},
 };
 use clap::{command, Parser, Subcommand};
@@ -47,6 +47,9 @@ enum Command {
         #[clap(short, long, action, default_value_t = false, value_parser)]
         wait: bool,
     },
+
+    /// Print the puzzle page html for a specific day (never cached)
+    Page { year: usize, day: usize },
 
     /// Set your adventofcode.com cookie
     SetCookie { cookie: Option<String> },
@@ -119,6 +122,10 @@ fn main() -> Result<()> {
                 get_or_fetch_input(&selector, false)?
             };
 
+            println!("{value}");
+        }
+        Command::Page { year, day } => {
+            let value = fetch_page(&Selector { year, day })?;
             println!("{value}");
         }
         Command::SetCookie { cookie } => {
