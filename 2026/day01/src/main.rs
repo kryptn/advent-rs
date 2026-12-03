@@ -7,6 +7,28 @@ use itertools::Itertools;
 const YEAR: usize = 2026;
 const DAY: usize = 1;
 
+const TEST_INPUT: &str = r#"57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76"#;
+
 fn main() {
 
 //     let input = r#"57
@@ -67,13 +89,13 @@ mod test {
     }
 
     #[rstest]
-    #[case("ADVENT", "ADVENT")]
+    #[case(TEST_INPUT, "186276")]
     fn p1_tests(#[case] given: &str, #[case] expected: &str) {
         assert_eq!(given, expected);
     }
 
     #[rstest]
-    #[case("ADVENT", "ADVENT")]
+    #[case(TEST_INPUT, "193050")]
     fn p2_tests(#[case] given: &str, #[case] expected: &str) {
         assert_eq!(given, expected);
     }

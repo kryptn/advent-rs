@@ -29,24 +29,31 @@ fn step(from: usize, to: char) -> usize {
     result
 }
 
-fn main() {
-    let input = input_store::get_input(YEAR, DAY).trim().to_string();
-
+fn p1(input: &str) -> usize {
     let mut position = 0;
-
     for c in input.chars() {
         position += step(position, c);
     }
+    position
+}
 
-    let reordered_input = reorder(&input);
-
-    let mut reordered_position = 0;
+fn p2(input: &str) -> usize {
+    let reordered_input = reorder(input);
+    let mut position = 0;
     for c in reordered_input.chars() {
-        reordered_position += step(reordered_position, c);
+        position += step(position, c);
     }
+    position
+}
 
-    println!("part_1 => {}", position);
-    println!("part_2 => {}", reordered_position);
+fn main() {
+    let input = input_store::get_input(YEAR, DAY).trim().to_string();
+
+    let p1 = p1(&input);
+    let p2 = p2(&input);
+
+    println!("part_1 => {}", p1);
+    println!("part_2 => {}", p2);
 }
 
 #[cfg(test)]
@@ -60,14 +67,20 @@ mod test {
     }
 
     #[rstest]
-    #[case("ADVENT", "ADVENT")]
+    #[case("obbvb", "16")]
+    #[case("roygbv", "11")]
+    #[case("vbgyor", "30")]
+    #[case("vvvvvv", "35")]
     fn p1_tests(#[case] given: &str, #[case] expected: &str) {
-        assert_eq!(given, expected);
+        assert_eq!(p1(given), expected.parse::<usize>().unwrap());
     }
 
     #[rstest]
-    #[case("ADVENT", "ADVENT")]
+    #[case("rybryb", "32")]
+    #[case("vrvbvg", "33")]
+    #[case("groovyyoyo", "55")]
+    #[case("roygbvroygbvroygbv", "103")]
     fn p2_tests(#[case] given: &str, #[case] expected: &str) {
-        assert_eq!(given, expected);
+        assert_eq!(p2(given), expected.parse::<usize>().unwrap());
     }
 }
