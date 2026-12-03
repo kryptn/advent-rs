@@ -51,6 +51,11 @@ run year day *opts:
     DAY=$(printf "day%02d" $((10#{{day}})))
     cargo run --manifest-path {{year}}/$DAY/Cargo.toml {{opts}}
 
+test year day *opts:
+    #!/usr/bin/env sh
+    DAY=$(printf "day%02d" $((10#{{day}})))
+    cargo test --manifest-path {{year}}/$DAY/Cargo.toml {{opts}}
+
 cargo year day *opts:
     #!/usr/bin/env sh
     DAY=$(printf "day%02d" $((10#{{day}})))
